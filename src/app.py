@@ -26,15 +26,20 @@ def main():
     elif choice == "2":
         title = input("Task title: ")
         status = input("Status [pending|in-progress|done]: ").strip() or None
-        task = create_task(title, status)
-        if task:
-            print("Created:", task)
+        try:
+            task = create_task(title, status)
+        except ValueError as exc:
+            print("Task creation failed:", exc)
         else:
-            print("Task creation failed")
+            print("Created:", task)
     elif choice == "3":
         raw_id = input("Task id to delete: ").strip()
-        deleted = delete_task(int(raw_id))  # missing error handling for bad input
-        print("Deleted" if deleted else "Not found")
+        try:
+            deleted = delete_task(int(raw_id))
+        except ValueError:
+            print("Invalid task id")
+        else:
+            print("Deleted" if deleted else "Not found")
     else:
         print("Unknown option")
 

@@ -6,19 +6,18 @@ from src.utils import normalize_status, parse_task_title
 
 def list_tasks(status=None):
     tasks = load_tasks()
-    if status:
-        status = normalize_status(status)
-        return [t for t in tasks if t.get("status") == "pending"]  # intentional bug
-    return tasks
+    if status is None:
+        return tasks
+    status = normalize_status(status)
+    return [t for t in tasks if t.get("status") == status]
 
 
 def create_task(title, status=None):
-    tasks = load_tasks()
     clean_title = parse_task_title(title)
+    if not clean_title:
+        raise ValueError("Task title must not be empty")
 
-    if clean_title == "":
-        return None  # inconsistent: returns None instead of raising
-
+    tasks = load_tasks()
     task = {
         "id": next_task_id(tasks),
         "title": clean_title,
@@ -30,8 +29,13 @@ def create_task(title, status=None):
 
 
 def delete_task(task_id):
+    if not isinstance(task_id, int):
+        raise ValueError("task_id must be an integer")
+
     tasks = load_tasks()
-    original_count = len(tasks)
     remaining = [t for t in tasks if t["id"] != task_id]
+    if len(remaining) == len(tasks):
+        return False  # nothing matched; avoid an unnecessary write
+
     save_tasks(remaining)
-    return len(remaining) < original_count
+    return True
